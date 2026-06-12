@@ -38,6 +38,7 @@ get_category() {
     narrative-convergence) echo "research" ;;
     agent-displacement|framework-watch|launch-radar|topic-momentum|tweet-digest) echo "research" ;;
     mcp-pulse) echo "research" ;;
+    wc-resale) echo "research" ;;
     # Dev & Code
     pr-review|pr-triage|github-monitor|github-issues|github-releases|github-trending) echo "dev" ;;
     issue-triage|auto-merge|changelog|code-health|search-skill) echo "dev" ;;
