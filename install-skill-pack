@@ -369,6 +369,15 @@ if [[ -f "$MANIFEST_PATH" ]]; then
       echo "Invalid slug in manifest: $slug" >&2
       exit 1
     fi
+    # Reject duplicate slugs inside the same manifest so we don't copy/overwrite
+    # the same skill twice and churn skills.json / aeon.yml state.
+    for existing in "${SLUGS[@]}"; do
+      if [[ "$existing" == "$slug" ]]; then
+        echo "Manifest declares duplicate slug '$slug' at skill #$i — aborting." >&2
+        echo "Remove the duplicate entry before installing." >&2
+        exit 1
+      fi
+    done
     rel_path=$(jq -r ".skills[$i].path // empty" "$MANIFEST_PATH")
     [[ -z "$rel_path" ]] && rel_path="skills/$slug"
     rel_path="${rel_path#/}"

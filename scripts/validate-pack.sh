@@ -181,6 +181,10 @@ fi
 
 # Track the manifest-declared paths so we can flag on-disk skills that aren't listed.
 declared_paths=""
+# Track slugs so duplicate declarations fail early (install-skill-pack would
+# otherwise process the same skill twice, producing confusing output and
+# risking state churn in skills.json / aeon.yml).
+declared_slugs=""
 
 for i in $(seq 0 $((skill_count - 1))); do
   slug=$(jq -r ".skills[$i].slug // empty" "$MANIFEST_PATH")
@@ -188,6 +192,11 @@ for i in $(seq 0 $((skill_count - 1))); do
     err "skill #$i has no slug"
     continue
   fi
+  if [[ " $declared_slugs " == *" $slug "* ]]; then
+    err "duplicate slug '$slug' in manifest (skill #$i)"
+    continue
+  fi
+  declared_slugs="$declared_slugs $slug"
 
   # Slug must be a clean directory name — same rule install-skill-pack enforces.
   if [[ "$slug" =~ [^a-zA-Z0-9_-] || "$slug" == "." || "$slug" == ".." ]]; then
