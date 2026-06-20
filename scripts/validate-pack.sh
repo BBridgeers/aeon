@@ -184,8 +184,13 @@ declared_paths=""
 
 for i in $(seq 0 $((skill_count - 1))); do
   slug=$(jq -r ".skills[$i].slug // empty" "$MANIFEST_PATH")
+  name_field=$(jq -r ".skills[$i].name // empty" "$MANIFEST_PATH")
   if [[ -z "$slug" ]]; then
-    err "skill #$i has no slug"
+    if [[ -n "$name_field" ]]; then
+      err "skill #$i has no slug but has name: \"$name_field\" — manifest should use slug, not name"
+    else
+      err "skill #$i has no slug"
+    fi
     continue
   fi
 
