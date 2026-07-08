@@ -105,6 +105,89 @@ else
   fi
 fi
 
+# ── Test 4: on-disk skill not in manifest → WARNING, exit 0 ───────────────────
+cat > "$TMP/skills-pack.json" <<'EOF'
+{
+  "name": "test-pack",
+  "version": "1.0",
+  "description": "Test pack",
+  "author": "test",
+  "license": "MIT",
+  "skills": [
+    { "slug": "foo", "path": "skills/foo" }
+  ]
+}
+EOF
+
+# Create an extra skill on disk that's NOT in the manifest
+mkdir -p "$TMP/skills/baz"
+cat > "$TMP/skills/baz/SKILL.md" <<'EOF'
+---
+name: baz
+description: Test skill baz
+---
+# Baz
+EOF
+
+out=$(bash "$V" "$TMP" 2>&1)
+rc=$?
+if [[ "$rc" -ne 0 ]]; then
+  bad "undeclared on-disk skill should pass with WARNING (got $rc): $out"
+else
+  if echo "$out" | grep -q "pack is valid" && echo "$out" | grep -q "found skills/baz/SKILL.md on disk but it's not in the manifest"; then
+    pass "undeclared on-disk skill warns correctly"
+  else
+    bad "undeclared on-disk skill warning missing or incorrect: $out"
+  fi
+fi
+
+# ── Test 5: skill declared but missing on disk → ERROR ────────────────────────
+cat > "$TMP/skills-pack.json" <<'EOF'
+{
+  "name": "test-pack",
+  "version": "1.0",
+  "skills": [
+    { "slug": "missing", "path": "skills/missing" }
+  ]
+}
+EOF
+
+out=$(bash "$V" "$TMP" 2>&1)
+rc=$?
+if [[ "$rc" -ne 1 ]]; then
+  bad "missing on-disk skill should exit 1 (got $rc)"
+else
+  if echo "$out" | grep -q "SKILL.md not found"; then
+    pass "missing on-disk skill detected with correct message"
+  else
+    bad "missing on-disk skill not reported correctly: $out"
+  fi
+fi
+
+# ── Test 6: duplicate slug with different paths → ERROR ───────────────────────
+cat > "$TMP/skills-pack.json" <<'EOF'
+{
+  "name": "test-pack",
+  "version": "1.0",
+  "skills": [
+    { "slug": "foo", "path": "skills/foo" },
+    { "slug": "foo", "path": "skills/bar" }
+  ]
+}
+EOF
+
+out=$(bash "$V" "$TMP" 2>&1)
+rc=$?
+if [[ "$rc" -ne 1 ]]; then
+  bad "duplicate slug with different paths should exit 1 (got $rc)"
+else
+  if echo "$out" | grep -q "duplicate slug 'foo'"; then
+    pass "duplicate slug with different paths detected"
+  else
+    bad "duplicate slug with different paths not reported: $out"
+  fi
+fi
+
 if [[ "$fail" -eq 0 ]]; then
   echo ""
   echo "All validate-pack tests passed."
