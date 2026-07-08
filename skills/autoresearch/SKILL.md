@@ -1,5 +1,7 @@
 ---
+type: Skill
 name: Autoresearch
+category: evolution
 description: Evolve a skill by generating variations, evaluating them, and updating the best version
 var: ""
 tags: [meta, dev]

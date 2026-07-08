@@ -1,9 +1,13 @@
 ---
+type: Skill
+mode: read-only
 name: Narrative Tracker
+category: crypto
 description: Track rising, peaking, and fading crypto/tech narratives with quantitative mindshare + velocity signals and explicit positioning calls
 schedule: "0 14 * * *"
 commits: true
 tags: [crypto, research]
+requires: [XAI_API_KEY]
 permissions:
   - contents:write
 ---

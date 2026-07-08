@@ -1,8 +1,11 @@
 ---
+type: Skill
 name: Last 30 Days
-description: Cross-platform social research — narrative-first intelligence on what people are saying about a topic across Reddit, X, HN, Polymarket, and the web over the last 30 days
+category: basics
+description: Cross-platform social research - narrative-first intelligence on what people are saying about a topic across Reddit, X, HN, Polymarket, and the web over the last 30 days
 var: ""
 tags: [research, social]
+requires: [XAI_API_KEY]
 ---
 <!-- autoresearch: variation B — narrative-first output with sentiment splits, contrarian view, and what-changed delta -->
 
@@ -218,7 +221,7 @@ After writing the report, overwrite `memory/topics/last30-${TOPIC_SLUG}.md` with
 
 ### 9. Write the report
 
-Save to `articles/last30-${TOPIC_SLUG}-${TODAY}.md`.
+Save to `output/articles/last30-${TOPIC_SLUG}-${TODAY}.md`.
 
 ```markdown
 # Last 30 Days: ${topic}
@@ -310,7 +313,7 @@ Append to `memory/logs/${TODAY}.md`:
 - Platforms with data: ${platform_count}
 - Narratives: ${narrative_count}
 - Prior snapshot: ${has_prior ? "yes (" + prior_date + ")" : "cold run, baseline written"}
-- Output: articles/last30-${TOPIC_SLUG}-${TODAY}.md
+- Output: output/articles/last30-${TOPIC_SLUG}-${TODAY}.md
 ```
 
 Send via `./notify`:
@@ -326,7 +329,7 @@ Sentiment split: ${narrative_1_sentiment_summary}
 
 ${what_changed_oneline_or_blank}
 
-Report: articles/last30-${TOPIC_SLUG}-${TODAY}.md
+Report: output/articles/last30-${TOPIC_SLUG}-${TODAY}.md
 ```
 
 For `LAST30_EMPTY` or `LAST30_ERROR`, skip the verdict/narrative lines and instead list which source layers failed and why (e.g. `x=missing-prefetch, reddit=rate-limit-retry-failed`).
