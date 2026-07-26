@@ -11,11 +11,13 @@ on:
     paths:
       - 'skills/**'
       - 'scripts/check-skill-categories.sh'
+      - 'scripts/tests/test_check_skill_categories.sh'
   push:
     branches: [main]
     paths:
       - 'skills/**'
       - 'scripts/check-skill-categories.sh'
+      - 'scripts/tests/test_check_skill_categories.sh'
   workflow_dispatch:
 
 permissions:
