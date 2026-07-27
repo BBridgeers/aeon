@@ -56,3 +56,5 @@ jobs:
         run: node scripts/validate-config.js
       - name: cron-due scheduler decision tests
         run: bash scripts/tests/test_cron_due.sh
+      - name: skill security scanner tests
+        run: bash scripts/tests/test_skill_scan.sh
